@@ -82,6 +82,8 @@ body{background:var(--ink);font-family:var(--body);color:#fff;overflow:hidden;-w
 .sound.lvl0 .x{opacity:1;transform:none;transform-origin:18px 12px}
 .kicker{position:absolute;left:0;top:0;z-index:31;pointer-events:none;color:#fff;display:none;overflow:visible}
 .phone.light .kicker{color:#120a24}
+.gate{position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;cursor:pointer;color:#fff;background:rgba(12,8,24,.35);backdrop-filter:grayscale(1) brightness(.45) blur(4px);-webkit-backdrop-filter:grayscale(1) brightness(.45) blur(4px);transition:opacity .6s ease}
+.gate.gone{opacity:0;pointer-events:none}
 .tally{display:grid;grid-template-columns:auto 1fr;column-gap:16px;row-gap:14px;align-items:center;margin:6px 0 20px}
 .tally div{display:contents}
 .tally b{font:700 clamp(44px,14cqw,60px)/1 var(--display);letter-spacing:-.03em;white-space:nowrap}
@@ -155,6 +157,7 @@ body{background:var(--ink);font-family:var(--body);color:#fff;overflow:hidden;-w
     </div>
   </div>
   <button class="arrow r" aria-label="Next">&#8594;</button>
+  <div class="gate" id="gate" role="button" tabindex="0" aria-label="Start"></div>
 </div>
 
 <script>
@@ -169,7 +172,7 @@ const CARDS = [
     kicker:"Bluefruit Sales & Marketing",
     title:"Our 2026,<br>wrapped.",
     note:"What sales and marketing got up to between 1 January and 16 December.",
-    hint:"Tap to start, with sound on. Tap the left edge to go back." },
+    hint:"Tap the right side to go forward, or the left edge to go back." },
 
   { type:"section", theme:"amber", kicker:"Part one", title:"Sales" },
 
@@ -439,6 +442,7 @@ document.getElementById("tapPrev").addEventListener("click", prev);
 document.querySelector(".arrow.r").addEventListener("click", next);
 document.querySelector(".arrow.l").addEventListener("click", prev);
 document.addEventListener("keydown", e => {
+  if (gateOpen) { e.preventDefault(); openGate(); return; }
   if (e.target.closest && e.target.closest(".audio")) return;
   if (["ArrowRight"," ","PageDown","Enter"].includes(e.key)) { e.preventDefault(); next(); }
   if (["ArrowLeft","PageUp","Backspace"].includes(e.key)) { e.preventDefault(); prev(); }
@@ -747,6 +751,19 @@ document.addEventListener("visibilitychange", () => {
   if (document.hidden) { if (actx) actx.suspend(); if (fallback) fallback.pause(); }
   else if (musicStarted) { if (actx) actx.resume(); if (fallback && musicOn) fallback.play().catch(() => {}); }
 });
+
+/* ===== Start screen: greys the page until the first tap, so that tap starts the music
+   without also skipping past the first slide ===== */
+const gateEl = document.getElementById("gate");
+let gateOpen = true;
+function openGate(){
+  if (!gateOpen) return;
+  gateOpen = false; startMusic();
+  gateEl.classList.add("gone");
+  setTimeout(() => gateEl.remove(), 700);
+}
+gateEl.addEventListener("click", e => { e.stopPropagation(); openGate(); });
+["pointerdown","touchstart","touchend"].forEach(ev => gateEl.addEventListener(ev, e => { e.stopPropagation(); if (ev === "touchend") openGate(); }, {passive:true}));
 
 go(Math.max(0, (parseInt(location.hash.slice(1)) || 1) - 1));
 </script>
