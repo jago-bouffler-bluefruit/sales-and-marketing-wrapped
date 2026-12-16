@@ -2,6 +2,8 @@
 
 A click-through recap of the year. Tap or click the right side to go forward and the left edge to go back. Arrow keys and swiping also work.
 
+https://jago-bouffler-bluefruit.github.io/sales-and-marketing-wrapped
+
 ## Files
 
 - `index.html`: the whole page, with the music built in. It's about 9MB because the music is inside it.
