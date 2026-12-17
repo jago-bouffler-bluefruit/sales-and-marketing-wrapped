@@ -27,6 +27,7 @@
 .t-light,.phone[data-theme=light]{--flower:#e46138;--sprout:#fab743;--bg:#f6f6f6;--fg:#653c76;--acc:#653c76;--deco:#d1ebf2}
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{height:100%}
+html:focus,body:focus,.stage:focus,.phone:focus,.gate:focus,.tap:focus{outline:none}   /* no focus ring round the whole page */
 body{background:var(--bf-light-grey);font-family:var(--body);color:var(--bf-purple);overflow:hidden;-webkit-tap-highlight-color:transparent;user-select:none}
 .stage{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:linear-gradient(180deg,#F6F6F6 0%,#ECEEF1 100%)}
 .phone{position:relative;container-type:size;width:min(100vw,calc(100vh * 9 / 16),480px);height:min(100vh,860px);overflow:hidden;border-radius:0;box-shadow:var(--shadow-xl);background:var(--bg)}
@@ -39,7 +40,6 @@ body{background:var(--bf-light-grey);font-family:var(--body);color:var(--bf-purp
 .counter{position:absolute;top:24px;right:16px;z-index:20;font:600 12px/1 var(--body);color:var(--fg)}
 .card{position:absolute;inset:0;padding:78px 28px 40px;display:flex;flex-direction:column;justify-content:center;opacity:0;visibility:hidden;overflow:hidden;background:var(--bg);color:var(--fg)}
 .card.active{opacity:1;visibility:visible}   /* colours change the moment you move on, together with the header */
-.card.active.out > :not(.keep){visibility:hidden}   /* the slide you just left: only artwork the new slide has in the same place stays, underneath */
 .card > *:not(.deco){position:relative;z-index:2}
 .card > .top{z-index:30}
 .kicker{font:600 17px/1.35 var(--body);margin-bottom:10px}
@@ -522,34 +522,23 @@ function go(i){
   if (cur >= 0) cardEls[i].querySelectorAll("[data-key]").forEach(d => {
     const o = [...cardEls[cur].querySelectorAll("[data-key]")].find(e => same(e.dataset.key, d.dataset.key));
     if (!o) return;
-    const times = new Map(o.getAnimations({subtree: true}).map(a => [a.effect.target.dataset.p || "self", a]));
-    carry.push([d, times]);
+    // note where each part had got to now, before the old slide goes
+    const times = new Map(o.getAnimations({subtree: true}).map(a => [a.effect.target.dataset.p || "self", {t: a.currentTime, end: a.effect.getComputedTiming().endTime}]));
+    carry.push([d, times, o.dataset.key]);
   });
-  if (cur >= 0) {
-    const o = cardEls[cur];
-    const after = new Set([...cardEls[i].querySelectorAll("[data-key]")].map(d => d.dataset.key));
-    o.querySelectorAll("[data-key]").forEach(d => {
-      const k = d.dataset.key;
-      d.classList.toggle("keep", after.has(k) || (k === "branch" && after.has("branch:short")) || (k === "branch:short" && after.has("branch")));
-    });
-    o.classList.add("out"); clearTimeout(o._t);
-    o._t = setTimeout(() => o.classList.remove("active", "out"), 450);
-  }
+  if (cur >= 0) cardEls[cur].classList.remove("active");   // slides cut, so the old one can go straight away
   cur = i;
   // restart entrance animations
   const el = cardEls[i];
-  clearTimeout(el._t);
-  if (el.classList.contains("active")) { el.classList.remove("active", "out"); el.offsetHeight; }   // skipped back to it before it had gone
-  el.parentNode.appendChild(el);   // the new slide always fades in on top
   el.querySelectorAll(".rise").forEach(r => { r.style.animation = "none"; r.offsetHeight; r.style.animation = ""; });
   el.classList.add("active");
-  carry.forEach(([d, times]) => {
-    const line = times.get("m"), lineEnd = line ? line.effect.getComputedTiming().endTime : 0;
+  carry.forEach(([d, times, oldKey]) => {
+    const line = times.get("m"), lineAt = line ? Math.min(line.t, line.end) : 0;
     d.getAnimations({subtree: true}).forEach(a => {
       const p = a.effect.target.dataset.p || "self", old = times.get(p);
       // a part the old artwork didn't have (the rest of the long branch) picks up from where the old line stopped
-      let t = old ? old.currentTime : Math.min(line ? line.currentTime : 0, lineEnd);
-      if (p === "m" && line && d.dataset.key !== line.effect.target.closest("[data-key]").dataset.key) t = Math.min(line.currentTime, lineEnd);
+      let t = old ? old.t : lineAt;
+      if (p === "m" && line && d.dataset.key !== oldKey) t = lineAt;
       if (t != null) a.currentTime = t;
     });
   });
