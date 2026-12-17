@@ -189,7 +189,7 @@ const CARDS = [
     note:"What sales and marketing got up to in 2026.",
     taps:true },
 
-  { type:"stat", theme:"yellow", kicker:"This year, sales opened",
+  { type:"stat", theme:"yellow", kicker:"This year, we opened",
     value:90, label:"new opportunities",
     pill:"Almost double last year’s 46",
     notes:["An opportunity is a potential project we’re talking to a customer about."] },
@@ -228,8 +228,8 @@ const CARDS = [
            {label:"Defence and space", value:10},
            {label:"Rail and transport", value:7} ] },
 
-  { type:"stat", theme:"purple", kicker:"Sales sent",
-    value:4939, label:"emails",
+  { type:"stat", theme:"purple", kicker:"We sent",
+    value:4939, label:"sales emails",
     pill:"More than double last year" },
 
   { type:"tally", theme:"light", kicker:"We published",
@@ -242,12 +242,13 @@ const CARDS = [
   { type:"stat", theme:"yellow", kicker:"We went to",
     value:5, label:"events",
     pill:"We hosted 2 and spoke at 2",
-    chips:["Boston AI Week","Agile on the Beach","European Medical Device Summit","South West Regional Defence and Security Cluster","Our EIS trip to Boston"] },
+    chips:["Boston AI Week","Agile on the Beach","European Medical Device Summit","South West Regional Defence and Security Cluster","Our EIS trip to Boston, where we hosted an AI roundtable"] },
 
-  { type:"stat", theme:"darkblue", kicker:"Marketing created",
-    value:30, suffix:"+", label:"new videos",
-    notes:["16 were made for specific prospects, including one for JFD.",
-           "They include a 20-minute Cyber Resilience Act deep dive and 11 CRA shorts."] },
+  { type:"stat", theme:"darkblue", kicker:"We published",
+    value:30, suffix:"+", label:"new videos, including…",
+    notes:["16 bespoke videos targeting specific prospects",
+           "A 20-minute Cyber Resilience Act deep dive",
+           "11 shorts, sprint demos and more."] },
 
   { type:"stat", theme:"darkpurple", kicker:"Most-played new video",
     lead:"How secure boot stops unauthorised firmware",
@@ -259,28 +260,14 @@ const CARDS = [
     pill:"From 129 countries",
     small:"Google Search Console, 1 January to 14 December 2026." },
 
-  { type:"search", theme:"purple", kicker:"Search for this on Google…",
-    query:"who provides edge AI integration for embedded firmware?",
-    title:"…and Bluefruit comes up in the top five.",
-    notes:["More people are typing full questions into Google, and we’re showing up for them.",
-           "Our new CRA and machinery regulation articles are starting to appear in results too."],
-    small:"Average position 3.9, June to December 2026." },
-
   { type:"stat", theme:"darkblue", kicker:"On LinkedIn, we now have",
     value:1996, label:"followers",
     pill:"166 new this year, up 9%" },
 
-  { type:"stat", theme:"yellow", kicker:"We posted less, but each post went further",
+  { type:"stat", theme:"yellow", kicker:"We posted less often, but each post went further",
     value:26, suffix:"%", label:"more views per post",
     notes:["101 posts, each seen 246 times on average (195 last year)."] },
 
-  { type:"posts", theme:"darkpurple", kicker:"Our top posts",
-    posts:[ {k:"Most seen", t:"“Bluefruit are growing”, our February recruitment post", n:"Seen 1,690 times · 45 clicks"},
-            {k:"Most loved", t:"Bluefruit turns 26", n:"46 likes, comments and shares"} ] },
-
-  { type:"stat", theme:"blue", kicker:"On our website",
-    value:9, suffix:"%", label:"more forms filled in",
-    notes:["And visitors spent 11% longer on each page."] },
 
   /* ---------- TO BE FILLED: set hidden:false once you have the figures ---------- */
   { type:"stat", theme:"light", hidden:true, kicker:"We launched",
@@ -376,7 +363,7 @@ function render(c, i){
     case "tally":
       h = k + (c.title ? R(`<div class="label">${c.title}</div>`) : "") + R(`<div class="tally">${c.items.map(([b,t,n]) => `<div><b>${b}</b><span><strong>${t}</strong>${n ? "<br>" + n : ""}</span></div>`).join("")}</div>`) + notes(c); break;
     case "posts":
-      h = k + c.posts.map(p => R(`<div class="post"><div class="pk">${p.k}</div><div class="pt">${p.t}</div><div class="pn">${p.n}</div></div>`)).join("") + notes(c); break;
+      h = k + c.posts.map(p => R(`<div class="post">${p.k ? `<div class="pk">${p.k}</div>` : ""}<div class="pt">${p.t}</div><div class="pn">${p.n}</div></div>`)).join("") + notes(c); break;
     case "summary":
       h = k + R(`<div class="grid">${c.items.map(([b,s]) => `<div><b>${b}</b><span>${s}</span></div>`).join("")}</div>`)
         + R(`<div class="label">${c.title}</div>`) + R(`<button class="btn" id="replay">Watch again</button>`, "top"); break;
