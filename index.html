@@ -101,6 +101,26 @@ body{background:var(--bf-light-grey);font-family:var(--body);color:var(--bf-purp
 .btn{align-self:flex-start;margin-top:22px;font:600 15px/1 var(--body);padding:13px 20px;border-radius:999px;border:0;background:var(--fg);color:var(--bg);cursor:pointer;position:relative;z-index:30;transition:transform .15s ease-out}
 .btn:active{transform:scale(.98)}
 .hint{font:400 14px/1.5 var(--body);margin-top:26px}
+/* tap cue on the first slide: a finger tapping each side, in turn */
+.card > .taps{position:absolute;left:0;right:0;top:72%;height:80px;z-index:2;pointer-events:none}
+.tapcue{position:absolute;top:0;width:64px;height:64px;display:flex;align-items:center;justify-content:center;opacity:0}
+.tapcue.l{left:6%}.tapcue.r{right:6%}
+.tapcue.l svg{transform:scaleX(-1)}
+.tapcue svg{position:relative;top:10px;left:6px}
+.tapcue.l svg{left:-6px}
+.tapcue i{position:absolute;left:50%;top:50%;width:34px;height:34px;margin:-30px 0 0 -17px;border-radius:50%;border:2px solid currentColor;opacity:0}
+.card.active .tapcue{animation:tapShow 3.2s ease-in-out infinite}
+.card.active .tapcue.r{animation-delay:1.6s}
+.card.active .tapcue svg{animation:tapPress 3.2s ease-in-out infinite}
+.card.active .tapcue.r svg{animation-delay:1.6s}
+.card.active .tapcue i{animation:tapRipple 3.2s ease-out infinite}
+.card.active .tapcue.r i{animation-delay:1.6s}
+@keyframes tapShow{0%{opacity:0}8%{opacity:1}42%{opacity:1}50%,100%{opacity:0}}
+@keyframes tapPress{0%,14%{transform:translateY(0)}20%{transform:translateY(5px)}28%,100%{transform:translateY(0)}}
+.tapcue.l svg{animation-name:tapPressL!important}
+@keyframes tapPressL{0%,14%{transform:scaleX(-1) translateY(0)}20%{transform:scaleX(-1) translateY(5px)}28%,100%{transform:scaleX(-1) translateY(0)}}
+@keyframes tapRipple{0%,18%{opacity:0;transform:scale(.4)}22%{opacity:.9;transform:scale(.6)}45%,100%{opacity:0;transform:scale(1.7)}}
+@media (prefers-reduced-motion:reduce){.card.active .tapcue{animation:none;opacity:1}.card.active .tapcue svg,.card.active .tapcue i{animation:none}}
 /* entrance animation: soft fade and rise, no bounce */
 .card .rise{opacity:0;transform:translateY(24px)}
 .card.active .rise{animation:rise .6s cubic-bezier(.2,.8,.2,1) forwards}
@@ -164,14 +184,12 @@ body{background:var(--bf-light-grey);font-family:var(--body);color:var(--bf-purp
    ===================================================================== */
 const CARDS = [
   { type:"intro", theme:"purple",
-    kicker:"Bluefruit Sales & Marketing",
+    kicker:"Sales × marketing",
     title:"Our 2026,<br>wrapped.",
-    note:"What sales and marketing got up to between 1 January and 16 December.",
-    hint:"Tap the right side to go forward, or the left edge to go back." },
+    note:"What sales and marketing got up to in 2026.",
+    taps:true },
 
-  { type:"section", theme:"yellow", kicker:"Part one", title:"Sales" },
-
-  { type:"stat", theme:"purple", kicker:"This year, sales opened",
+  { type:"stat", theme:"yellow", kicker:"This year, sales opened",
     value:90, label:"new opportunities",
     pill:"Almost double last year’s 46",
     notes:["An opportunity is a potential project we’re talking to a customer about."] },
@@ -185,7 +203,7 @@ const CARDS = [
     pill:"Up from 8 last year",
     notes:["From 7 different customers."] },
 
-  { type:"rows", theme:"light", kicker:"Three customers came back for more",
+  { type:"rows", theme:"light", kicker:"Thanks to your hard work, three customers came back for more",
     title:"Repeat business",
     rows:[ {label:"JFD", value:4, show:"4 deals · about £820k"},
            {label:"LEX Diagnostics", value:3, show:"3 deals"},
@@ -196,51 +214,37 @@ const CARDS = [
     value:9.3, decimals:1, prefix:"£", suffix:"m", label:"of work, across 31 live deals",
     notes:["Six of those, worth £1.56m, are already being signed or set up."] },
 
-  { type:"versus", theme:"blue", kicker:"Our new contacts came from",
-    title:"43 countries",
-    lead:"And for new contacts, the US beat the UK:",
-    a:{label:"US", value:380, show:"~380", colour:"#653c76"},
-    b:{label:"UK", value:180, show:"~180", colour:"#e46138"} },
+  { type:"versus", theme:"blue", kicker:"Our new contacts in the US",
+    title:"Almost tripled",
+    a:{label:"2025", value:136, show:"136", colour:"#9980aa"},
+    b:{label:"2026", value:383, show:"383", colour:"#653c76"},
+    notes:["That’s more new contacts than we added in the UK, at about 180."] },
 
-  { type:"rows", theme:"darkblue", kicker:"The opportunities spanned",
-    title:"25+ industries",
+  { type:"rows", theme:"darkblue", kicker:"Where the opportunities came from",
+    title:"Our top industries",
+    lead:"By number of opportunities:",
     rows:[ {label:"Electronics manufacturing", value:11},
            {label:"Research", value:10},
            {label:"Defence and space", value:10},
-           {label:"Rail and transport", value:7} ],
-    notes:["The top four, by number of opportunities.",
-           "They also came from 10 countries, and about a third were from outside the UK."] },
-
-  { type:"stat", theme:"yellow", kicker:"We added",
-    value:1239, label:"new contacts",
-    pill:"Up 56%",
-    notes:["That’s 7,123 contacts in total."] },
+           {label:"Rail and transport", value:7} ] },
 
   { type:"stat", theme:"purple", kicker:"Sales sent",
     value:4939, label:"emails",
-    pill:"More than double last year",
-    notes:["And our email campaigns had a 99.1% delivery rate, with zero spam complaints."] },
-
-  { type:"section", theme:"orange", kicker:"Part two", title:"Marketing" },
+    pill:"More than double last year" },
 
   { type:"tally", theme:"light", kicker:"We published",
     items:[ ["24","newsletters","12 for each audience"],
-            ["15","blogs","maybe one more before the year’s out"],
-            ["4","service pages","rebuilt from the ground up"],
-            ["2","new case studies","plus a big update to an older one"] ],
-    notes:["And all year: SEO improvements across the website, new content and rebuilt pages written to show up in AI search, and landing pages and print for events."] },
-
-  { type:"posts", theme:"purple", kicker:"New this year",
-    posts:[ {k:"Ebook", t:"Essential IEC 61508 checklist", n:""},
-            {k:"Ebook", t:"A practical guide to how the CRA applies to embedded products", n:""},
-            {k:"Service page", t:"Our new CRA service page", n:"Already bringing in high-quality leads"} ] },
+            ["15","blogs","possibly one more before the year’s out"],
+            ["5","service pages","rebuilt from the ground up"],
+            ["2","new case studies","plus a big update to an older one"],
+            ["2","ebooks","Essential IEC 61508 checklist, and a practical guide to how the CRA applies to embedded products"] ] },
 
   { type:"stat", theme:"yellow", kicker:"We went to",
     value:5, label:"events",
     pill:"We hosted 2 and spoke at 2",
-    chips:["Boston AI Week","Agile on the Beach","European Medical Device Summit","South West Regional Defence and Security Cluster","Plus another trip to Boston"] },
+    chips:["Boston AI Week","Agile on the Beach","European Medical Device Summit","South West Regional Defence and Security Cluster","Our EIS trip to Boston"] },
 
-  { type:"stat", theme:"darkblue", kicker:"Marketing made",
+  { type:"stat", theme:"darkblue", kicker:"Marketing created",
     value:30, suffix:"+", label:"new videos",
     notes:["16 were made for specific prospects, including one for JFD.",
            "They include a 20-minute Cyber Resilience Act deep dive and 11 CRA shorts."] },
@@ -253,7 +257,6 @@ const CARDS = [
   { type:"stat", theme:"blue", kicker:"Google sent us",
     value:6363, label:"visits from search",
     pill:"From 129 countries",
-    notes:["Most-visited article: What embedded systems are in a car? (702 visits)"],
     small:"Google Search Console, 1 January to 14 December 2026." },
 
   { type:"search", theme:"purple", kicker:"Search for this on Google…",
@@ -292,7 +295,7 @@ const CARDS = [
     value:0, label:"conversations",
     notes:["Add leads or prospects here."] },
 
-  { type:"tally", theme:"darkblue", kicker:"Sales × marketing",
+  { type:"tally", theme:"darkblue",
     title:"The website, ebooks and AI search brought in",
     items:[ ["74%","of the business we won",""],
             ["57%","of the deals being signed now",""],
@@ -310,9 +313,10 @@ const CARDS = [
             ["13","deals won"], ["£9.3m","in live deals"],
             ["30+","new videos"], ["6,363","visits from Google"],
             ["15","blogs"], ["24","newsletters"],
-            ["1,996","LinkedIn followers"], ["43","countries our contacts came from"] ],
+            ["1,996","LinkedIn followers"], ["383","new US contacts"] ],
     title:"Here’s to 2027." }
 ];
+
 /* ===================================================================== */
 
 const visible = CARDS.filter(c => !c.hidden);
@@ -345,8 +349,13 @@ function render(c, i){
   let h = "";
   const k = c.kicker ? R(`<div class="kicker">${c.kicker}</div>`) : "";
   switch(c.type){
-    case "intro":
-      h = k + R(`<div class="title" style="font-size:clamp(46px,15cqw,72px)">${c.title}</div>`) + R(`<p class="note">${c.note}</p>`) + R(`<p class="hint">${c.hint}</p>`); break;
+    case "intro": {
+      const finger = `<svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 14a8 8 0 0 1-8 8"/><path d="M18 11v-1a2 2 0 0 0-2-2a2 2 0 0 0-2 2"/><path d="M14 10V9a2 2 0 0 0-2-2a2 2 0 0 0-2 2v1"/><path d="M10 9.5V4a2 2 0 0 0-2-2a2 2 0 0 0-2 2v10"/><path d="M18 11a2 2 0 1 1 4 0v3a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/></svg>`;
+      h = R(`<div class="kicker" style="font:700 clamp(22px,6.5cqw,28px)/1.2 var(--body);margin-bottom:6px">${c.kicker}</div>`)
+        + R(`<div class="title" style="font-size:clamp(46px,15cqw,72px)">${c.title}</div>`) + R(`<p class="note">${c.note}</p>`)
+        + (c.hint ? R(`<p class="hint">${c.hint}</p>`) : "");
+      if (c.taps) h += `<div class="taps" aria-hidden="true"><span class="tapcue l"><i></i>${finger}</span><span class="tapcue r"><i></i>${finger}</span></div>`;
+      break; }
     case "section":
       h = k + R(`<div class="title" style="font-size:clamp(48px,15cqw,72px)">${c.title}</div>`); break;
     case "stat":
@@ -355,7 +364,7 @@ function render(c, i){
         + (c.chips ? R(`<div class="chips">${c.chips.map(x => `<span>${x}</span>`).join("")}</div>`) : "") + notes(c); break;
     case "rows": {
       const max = Math.max(...c.rows.map(r => r.value));
-      h = k + R(`<div class="title">${c.title}</div>`) + R(`<div class="rows">${c.rows.map(r =>
+      h = k + R(`<div class="title">${c.title}</div>`) + (c.lead ? R(`<p class="note" style="margin-bottom:4px">${c.lead}</p>`) : "") + R(`<div class="rows">${c.rows.map(r =>
           `<div class="row"><div class="rl"><span>${r.label}</span><span>${r.show ?? r.value}</span></div><div class="bar" style="color:${c.barColour || 'var(--acc)'}"><i data-w="${r.value/max*100}"></i></div></div>`).join("")}</div>`) + notes(c); break; }
     case "versus": {
       const max = Math.max(c.a.value, c.b.value);
@@ -528,7 +537,8 @@ const TW = 88, A = 6, B = 10,        // half-width and half-height of the oval w
       KEEP = 0.9,                     // share of energy kept on each bounce
       SKEW = 0.7,                     // how much a tilted landing throws it sideways instead of straight up
       GRIP = 1.0,                     // friction at the contact point: turns a tilted landing into spin and a sideways bounce
-      ROLL_DRAG = 1.8;                // how quickly rocking and rolling die away
+      ROLL_DRAG = 1.1,                // how quickly rocking and rolling die away
+      ROLL_EASE = 0.45;               // how hard it is to roll over its end on the line (lower = rolls over more easily)
 const VMIN = B, VMAX = TW - B;        // the stretch of line that maps to 0–100% volume
 let ang = 0, spin = 0, bx = 0, by = 0, bvx = 0, bvy = 0, grounded = true,
     held = false, flying = false, grabDX = 0, grabDY = 0, trail = [], lastT = 0, liveTimer = null;
@@ -645,8 +655,9 @@ function stepPhysics(dt){
     }
   } else {                                              // on the line: pivots on its contact point
     G = geo(ang);
-    spin += GRAV * (-G.ox) / leverI(G) * dt;            // gravity tips it towards lying flat
-    spin *= Math.max(0, 1 - ROLL_DRAG * dt);
+    spin += ROLL_EASE * GRAV * (-G.ox) / leverI(G) * dt;   // gravity tips it towards lying flat
+    const drag = ROLL_DRAG + 3 * Math.max(0, 1 - Math.abs(spin) / 8);   // slow rocking settles quickly, fast rolls keep going
+    spin *= Math.max(0, 1 - drag * dt);
     spin = Math.max(-MAX_SPIN, Math.min(MAX_SPIN, spin));
     ang += spin * dt;
     bx += spin * G.h * dt;                              // rolls along the line without slipping
